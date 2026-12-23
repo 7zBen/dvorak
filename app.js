@@ -106,6 +106,7 @@ let state = {
   sound: false,
   simulate: false,
   hints: true,
+  theme: "auto",
 };
 let persistent = true;
 try {
@@ -510,11 +511,25 @@ $("sound").onclick = () => {
 $("settings").onclick = () => {
   show(
     "Settings",
-    `<label>Simulate Dvorak on QWERTY<input type="checkbox" id="simulate"></label>
+    `<label>Theme
+    <select id="theme">
+      <option value="auto">Automatic (device)</option>
+      <option value="light">Light</option>
+      <option value="dark">Dark</option>
+    </select>
+  </label>
+  <label>Simulate Dvorak on QWERTY<input type="checkbox" id="simulate"></label>
   <p>On a physical keyboard, press the key in the highlighted position. For example, the QWERTY K key types T. Turn this off if your device already uses Dvorak.</p>
   <label>Show next key and finger hint<input type="checkbox" id="hints"></label>
   <label>Typing sounds<input type="checkbox" id="tones"></label>`,
   );
+  $("theme").value = state.theme;
+  $("theme").onchange = () => {
+    state.theme = $("theme").value;
+    document.documentElement.style.colorScheme =
+      state.theme === "auto" ? "" : state.theme;
+    save();
+  };
   for (const [id, field] of [
     ["simulate", "simulate"],
     ["hints", "hints"],

@@ -3,21 +3,34 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Dvorak — Touch typing practice</title>
+    <title>Learn Dvorak — Touch typing practice</title>
     <meta
       name="description"
       content="Learn Dvorak touch typing with guided lessons, finger hints and personalized practice. Track your speed and accuracy on your device."
     />
     <link rel="icon" href="mark.svg" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // Apply a saved override before the first paint.
+      try {
+        const theme = JSON.parse(localStorage.getItem("dvorak.trainer.v1"))?.theme;
+        if (theme === "light" || theme === "dark") {
+          document.documentElement.style.colorScheme = theme;
+        }
+      } catch {
+        // The browser preference still works when storage is unavailable.
+      }
+    </script>
     <link rel="stylesheet" href="style.css" />
     <script defer src="app.js"></script>
   </head>
   <body>
     <header>
       <div class="bar">
-        <a class="brand" href="./"
-          ><img src="mark.svg" width="39" alt="" />Dvorak</a
-        >
+        <a class="brand" href="./">
+          <img src="mark.svg" width="44" alt="" />
+          <span>learn <strong>dvorak</strong></span>
+        </a>
         <nav aria-label="Main">
           <button id="practice" aria-current="page">
             <i data-i="keyboard"></i>Practice
