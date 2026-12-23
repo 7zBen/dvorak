@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -13,7 +13,9 @@
     <script>
       // Apply a saved override before the first paint.
       try {
-        const theme = JSON.parse(localStorage.getItem("dvorak.trainer.v1"))?.theme;
+        const theme = JSON.parse(
+          localStorage.getItem("dvorak.trainer.v1"),
+        )?.theme;
         if (theme === "light" || theme === "dark") {
           document.documentElement.style.colorScheme = theme;
         }
@@ -70,13 +72,19 @@
       </section>
       <section class="card" aria-label="Typing practice">
         <div id="meter"></div>
-        <div
-          id="exercise"
-          tabindex="0"
-          role="group"
-          aria-label="Type the following text"
-        >
-          <div id="words"></div>
+        <div class="typing">
+          <div id="exercise"><div id="words"></div></div>
+          <input
+            id="typing"
+            type="text"
+            inputmode="text"
+            autocomplete="off"
+            autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
+            aria-label="Type the practice text"
+            aria-describedby="words"
+          />
         </div>
         <div class="strip">
           <div class="cue">
@@ -87,8 +95,13 @@
           </button>
         </div>
       </section>
-      <section id="board" aria-label="Interactive Dvorak keyboard"></section>
-      <div id="legend"></div>
+      <div class="controls">
+        <button id="layout" aria-haspopup="dialog">
+          <i data-i="keyboard"></i><span id="layoutName"></span
+          ><i data-i="down"></i>
+        </button>
+        <button id="begin">Tap to type <i data-i="arrow"></i></button>
+      </div>
       <div class="foot">
         <button id="help">
           <i data-i="bulb"></i>New to Dvorak? <strong>Start here</strong

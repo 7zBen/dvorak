@@ -107,6 +107,7 @@ let state = {
   simulate: false,
   hints: true,
   theme: "auto",
+  layout: "uk",
 };
 let persistent = true;
 try {
@@ -122,98 +123,55 @@ function save() {
   }
 }
 const dialog = document.querySelector("dialog");
-const keys = {},
-  positions = {},
-  shifted = {};
-const fingers = [
-  "pinky",
-  "ring",
-  "middle",
-  "index",
-  "index",
-  "index",
-  "index",
-  "middle",
-  "ring",
-  "pinky",
+const codes = [
+  "Backquote Digit1 Digit2 Digit3 Digit4 Digit5 Digit6 Digit7 Digit8 Digit9 Digit0 Minus Equal",
+  "KeyQ KeyW KeyE KeyR KeyT KeyY KeyU KeyI KeyO KeyP BracketLeft BracketRight Backslash",
+  "KeyA KeyS KeyD KeyF KeyG KeyH KeyJ KeyK KeyL Semicolon Quote",
+  "KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma Period Slash",
 ];
-const rows = [
-  ["`1234567890[]", "~!@#$%^&*(){}", "`1234567890-=", -1],
-  ["',.pyfgcrl/=\\", '"<>PYFGCRL?+|', "qwertyuiop[]\\", 0],
-  ["aoeuidhtns-", "AOEUIDHTNS_", "asdfghjkl;'", 0],
-  [";qjkxbmwvz", ":QJKXBMWVZ", "zxcvbnm,./", 0],
-];
-let shift = false;
-function addKey(row, value, label, width, finger, extra = "") {
-  const key = document.createElement("button");
-  key.textContent = label;
-  key.className = "key " + finger + " " + extra;
-  key.style.flex = width + " 1 0";
-  row.append(key);
-  if (value) {
-    keys[value] = key;
-    key.onclick = () => {
-      if (value === "Shift") {
-        shift = !shift;
-        updateLabels();
-        return;
-      }
-      type(shift ? key.dataset.upper || value : value);
-      shift = false;
-      updateLabels();
-    };
-  } else key.disabled = true;
-  return key;
-}
-function newRow() {
-  const row = document.createElement("div");
-  row.className = "row";
-  $("board").append(row);
-  return row;
-}
-rows.forEach(([letters, upper, qwerty, offset], r) => {
-  const row = newRow();
-  if (r === 1) addKey(row, null, "Tab", 1.5, "mod wide");
-  if (r === 2) addKey(row, null, "Caps Lock", 1.85, "mod wide");
-  if (r === 3) addKey(row, "Shift", "Shift", 2.35, "mod");
-  [...letters].forEach((ch, i) => {
-    const n = i + offset;
-    const extra = "uh".includes(ch) ? "bump" : "";
-    const key = addKey(
-      row,
-      ch,
-      ch.toUpperCase(),
-      r === 1 && i === 12 ? 1.5 : 1,
-      fingers[Math.max(0, Math.min(n, 9))],
-      extra,
+const input = $("typing");
+const fingers = ["pinky", "ring", "middle", "index", "index"];
+const physical = new Map();
+const hints = new Map();
+function configureLayout() {
+  const uk = state.layout === "uk";
+  $("layoutName").textContent = uk ? "UK Dvorak" : "US Dvorak";
+  physical.clear();
+  hints.clear();
+  // UK ISO moves backslash to the extra key beside left Shift.
+  const rows = [
+    ["`1234567890[]", uk ? '¬!"£$%^&*(){}' : "~!@#$%^&*(){}", -1],
+    [
+      "',.pyfgcrl/=" + (uk ? "#" : "\\"),
+      (uk ? "@" : '"') + "<>PYFGCRL?+" + (uk ? "~" : "|"),
+      0,
+    ],
+    ["aoeuidhtns-", "AOEUIDHTNS_", 0],
+    [";qjkxbmwvz", ":QJKXBMWVZ", 0],
+  ];
+  function register(code, base, upper, n) {
+    physical.set(code, { base, upper });
+    const hand = n < 5 ? "Left" : "Right";
+    const finger = fingers[Math.max(0, Math.min(n, 9 - n))];
+    const hint = hand + " " + finger + " finger";
+    hints.set(base, hint);
+    hints.set(
+      upper,
+      (n < 5 ? "Right" : "Left") + " Shift + " + hint.toLowerCase(),
     );
-    key.dataset.upper = upper[i];
-    key.dataset.hand = n < 5 ? "Left" : "Right";
-    positions[qwerty[i]] = ch;
-    shifted[upper[i]] = ch;
-  });
-  if (r === 0) addKey(row, null, "⌫", 2.1, "wide");
-  if (r === 2) addKey(row, null, "Enter", 2.35, "mod wide");
-  if (r === 3)
-    addKey(row, "Shift2", "Shift", 2.95, "mod wide").onclick =
-      keys.Shift.onclick;
-});
-const bottom = newRow();
-for (const name of ["Ctrl", "Alt", "⌘", "Space", "⌘", "Alt", "Ctrl"]) {
-  if (name === "Space") addKey(bottom, " ", name, 7, "thumb mod");
-  else addKey(bottom, null, name, 1.27, "mod wide");
-}
-function updateLabels() {
-  for (const [ch, key] of Object.entries(keys)) {
-    if (key.dataset.upper)
-      key.textContent = shift ? key.dataset.upper : ch.toUpperCase();
   }
-  keys.Shift.classList.toggle("pressed", shift);
-  keys.Shift2.classList.toggle("pressed", shift);
+  rows.forEach(([base, upper, offset], r) => {
+    codes[r]
+      .split(" ")
+      .forEach((code, i) => register(code, base[i], upper[i], i + offset));
+  });
+  if (uk) register("IntlBackslash", "\\", "|", 0);
+  hints.set(" ", "Either thumb");
 }
-$("legend").innerHTML = ["Pinky", "Ring", "Middle", "Index", "Thumb"]
-  .map((f) => `<span class="${f.toLowerCase()}">${f}</span>`)
-  .join("");
+function sampleFor(lesson) {
+  return state.layout === "uk" ? lesson[2].replace("$10", "£10 $5") : lesson[2];
+}
+configureLayout();
 let text, chars, pos, errors, elapsed, last, finished, sessionMisses;
 const pad = (n) => String(n).padStart(2, "0");
 function weakKeys() {
@@ -225,7 +183,7 @@ function weakKeys() {
 function review() {
   const weak = weakKeys();
   if (!weak.length) return lessons[0][2];
-  const pool = lessons.flatMap((l) => l[2].split(" "));
+  const pool = lessons.flatMap((l) => sampleFor(l).split(" "));
   return Array.from({ length: 25 }, (_, i) => {
     const ch = weak[i % weak.length];
     const choices = pool.filter((w) => w.includes(ch));
@@ -235,14 +193,14 @@ function review() {
 function start(index = state.lesson, repeat = false) {
   state.lesson = index;
   save();
-  const [name, , sample] = lessons[index];
+  const [name] = lessons[index];
   $("title").textContent = name;
   $("label").textContent = "Lesson " + pad(index + 1);
-  if (!repeat) text = sample || review();
+  if (!repeat) text = sampleFor(lessons[index]) || review();
   pos = errors = elapsed = last = 0;
-  shift = finished = false;
+  finished = false;
   sessionMisses = {};
-  updateLabels();
+  input.value = "";
   chars = [...text].map((ch) => {
     const span = document.createElement("span");
     span.textContent = ch;
@@ -255,32 +213,17 @@ function start(index = state.lesson, repeat = false) {
 }
 function refresh(wrong = false) {
   $("meter").style.width = (pos / text.length) * 100 + "%";
-  document
-    .querySelectorAll(".key.active")
-    .forEach((k) => k.classList.remove("active"));
   if (pos === text.length) return;
   chars[pos].className = wrong ? "current error" : "current";
-  const ch = text[pos],
-    key = keys[shifted[ch] || ch];
+  const ch = text[pos];
   const box = $("exercise");
   const y =
     chars[pos].getBoundingClientRect().top - box.getBoundingClientRect().top;
   const line = parseFloat(getComputedStyle(box).lineHeight);
   if (y > line * 2.7) box.scrollTop += Math.round(y - line * 1.15);
-  let hint =
-    ch === " "
-      ? "Either thumb"
-      : key.dataset.hand + " " + key.classList[1] + " finger";
-  if (state.hints) {
-    key.classList.add("active");
-    if (shifted[ch]) {
-      const left = key.dataset.hand === "Right";
-      keys[left || !keys.Shift2.offsetWidth ? "Shift" : "Shift2"].classList.add(
-        "active",
-      );
-      hint = (left ? "Left" : "Right") + " Shift + " + hint.toLowerCase();
-    }
-  } else hint = "Keep a steady rhythm";
+  const hint = state.hints
+    ? hints.get(ch) || "Use your device keyboard"
+    : "Keep a steady rhythm";
   const target = ch === " " ? "Space" : ch;
   $("cue").textContent =
     (wrong ? "Try " + target + " again · " : "") +
@@ -340,28 +283,11 @@ function type(ch) {
     errors++;
     sessionMisses[expected] = (sessionMisses[expected] || 0) + 1;
     state.misses[expected] = (state.misses[expected] || 0) + 1;
-    const key = keys[shifted[ch] || ch];
-    if (key) {
-      key.classList.add("wrong");
-      setTimeout(() => key.classList.remove("wrong"), 180);
-    }
   }
   stats();
   refresh(!ok);
   if (pos === text.length) complete();
 }
-const codes = [
-  "Backquote Digit1 Digit2 Digit3 Digit4 Digit5 Digit6 Digit7 Digit8 Digit9 Digit0 Minus Equal",
-  "KeyQ KeyW KeyE KeyR KeyT KeyY KeyU KeyI KeyO KeyP BracketLeft BracketRight Backslash",
-  "KeyA KeyS KeyD KeyF KeyG KeyH KeyJ KeyK KeyL Semicolon Quote",
-  "KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma Period Slash",
-];
-const physical = {};
-codes.forEach((row, r) =>
-  row
-    .split(" ")
-    .forEach((code, i) => (physical[code] = positions[rows[r][2][i]])),
-);
 document.addEventListener("keydown", (e) => {
   if (dialog.open || e.ctrlKey || e.altKey || e.metaKey || e.isComposing)
     return;
@@ -370,6 +296,8 @@ document.addEventListener("keydown", (e) => {
     return;
   }
   if (e.key.length !== 1) return;
+  // Soft keyboards may send a placeholder keydown before the actual input.
+  if (e.target === input && (!e.code || e.keyCode === 229)) return;
   if (
     e.key === " " &&
     e.target.matches("button:focus-visible,a:focus-visible") &&
@@ -378,9 +306,45 @@ document.addEventListener("keydown", (e) => {
     return;
   e.preventDefault();
   if (e.repeat) return;
-  const raw = state.simulate && physical[e.code];
-  type(raw ? (e.shiftKey ? keys[raw].dataset.upper : raw) : e.key);
+  const key = state.simulate && physical.get(e.code);
+  type(key ? (e.shiftKey ? key.upper : key.base) : e.key);
 });
+
+// Never let the device edit the scored text. Only accept individual keystrokes.
+function acceptCharacter(value) {
+  if (value.length === 1)
+    type(value.replace(/[‘’]/g, "'").replace(/[“”]/g, '"'));
+}
+// Some Android keyboards compose a whole word, reporting each growing prefix.
+let composition = "";
+function updateComposition(value) {
+  const previous = composition;
+  composition = value;
+  if (value.startsWith(previous)) acceptCharacter(value.slice(previous.length));
+}
+input.addEventListener("compositionstart", () => {
+  composition = "";
+});
+input.addEventListener("beforeinput", (e) => {
+  if (e.cancelable && e.inputType !== "insertText" && !e.isComposing)
+    e.preventDefault();
+});
+input.addEventListener("input", (e) => {
+  if (e.isComposing) {
+    updateComposition(input.value);
+    return;
+  }
+  const value = input.value;
+  input.value = "";
+  if (e.inputType === "insertText") acceptCharacter(e.data ?? value);
+});
+input.addEventListener("compositionend", (e) => {
+  input.value = "";
+  updateComposition(e.data || "");
+  composition = "";
+});
+input.addEventListener("blur", pause);
+$("begin").onclick = () => input.focus();
 function show(title, html) {
   pause();
   $("heading").textContent = title;
@@ -391,16 +355,16 @@ function show(title, html) {
 function select(index) {
   dialog.close();
   start(index);
-  $("exercise").focus({ preventScroll: true });
+  input.focus({ preventScroll: true });
 }
 function restart() {
   start(state.lesson, true);
-  $("exercise").focus({ preventScroll: true });
+  input.focus({ preventScroll: true });
 }
 $("restart").onclick = restart;
 $("practice").onclick = () => {
   if (finished) restart();
-  $("exercise").focus();
+  input.focus();
 };
 $("close").onclick = () => dialog.close();
 dialog.addEventListener("click", (e) => {
@@ -415,7 +379,6 @@ dialog.addEventListener("click", (e) => {
 });
 dialog.onclose = () => {
   if (finished) restart();
-  else $("exercise").focus({ preventScroll: true });
 };
 function complete() {
   pause();
@@ -511,7 +474,14 @@ $("sound").onclick = () => {
 $("settings").onclick = () => {
   show(
     "Settings",
-    `<label>Theme
+    `<label>Layout
+    <select id="layoutChoice">
+      <option value="uk">UK Dvorak</option>
+      <option value="us">US Dvorak</option>
+    </select>
+  </label>
+  <p>This sets the finger hints, symbol practice and physical keyboard simulation. Choose Dvorak separately on your device.</p>
+  <label>Theme
     <select id="theme">
       <option value="auto">Automatic (device)</option>
       <option value="light">Light</option>
@@ -519,10 +489,18 @@ $("settings").onclick = () => {
     </select>
   </label>
   <label>Simulate Dvorak on QWERTY<input type="checkbox" id="simulate"></label>
-  <p>On a physical keyboard, press the key in the highlighted position. For example, the QWERTY K key types T. Turn this off if your device already uses Dvorak.</p>
-  <label>Show next key and finger hint<input type="checkbox" id="hints"></label>
+  <p>Simulation uses physical key positions. For example, the QWERTY K key types T. Turn this off if your device already uses Dvorak.</p>
+  <label>Show finger hints<input type="checkbox" id="hints"></label>
   <label>Typing sounds<input type="checkbox" id="tones"></label>`,
   );
+  $("layoutChoice").value = state.layout;
+  $("layoutChoice").onchange = () => {
+    state.layout = $("layoutChoice").value;
+    configureLayout();
+    save();
+    if (lessons[state.lesson][0] === "Symbols") start();
+    else refresh();
+  };
   $("theme").value = state.theme;
   $("theme").onchange = () => {
     state.theme = $("theme").value;
@@ -544,17 +522,19 @@ $("settings").onclick = () => {
     };
   }
 };
+$("layout").onclick = $("settings").onclick;
 $("guide").onclick = $("help").onclick = () => {
   show(
     "How it works",
     `<h3>Why Dvorak?</h3>
   <p>Dvorak puts the vowels on the left and many common consonants on the right. You can type whole words like “sound” without leaving the home row. These drills build from those words to longer reaches and natural sentences.</p>
   <h3>1. Choose your keyboard</h3>
-  <p>Using QWERTY? Enable simulation in Settings to practice by physical position. To use Dvorak everywhere, add US Dvorak under Windows Language options, macOS Keyboard → Input Sources, or Linux Keyboard → Input Sources. With Dvorak active, leave simulation off.</p>
-  <p>On a phone, tap the colored keys directly. Tap Shift once for capitals or symbols. No text field opens, so autocorrect cannot replace words. Use a physical keyboard for ten-finger technique.</p>
+  <p>UK Dvorak is the default. Shift+2 types &quot;, Shift+3 types £ and Shift+apostrophe types @. Choose US Dvorak in Settings if that matches your keyboard.</p>
+  <p>On a phone, select Dvorak in your device’s keyboard settings, then tap the practice text. The site requests that autocorrect and automatic capitals stay off. If your keyboard still changes words, disable predictions in its settings.</p>
+  <p>On a computer, add Dvorak in your operating system’s keyboard settings or enable physical QWERTY simulation here. Leave simulation off when using a Dvorak keyboard.</p>
   <h3>2. Find home</h3>
-  <p>Rest your left fingers on A O E U and your right fingers on H T N S. Feel for the raised marks under U and H. Your index fingers also cover I and D. Match each key color to the finger legend, then return home after every reach. Use either thumb for space.</p>
-  <h3>3. Follow the blue key</h3>
+  <p>Rest your left fingers on A O E U and your right fingers on H T N S. Feel for the raised marks under U and H. Your index fingers also cover I and D. Follow the finger hint below the text and return home after every reach. Use either thumb for space.</p>
+  <h3>3. Follow the blue cursor</h3>
   <p>Start typing to start the clock. Keep your eyes on the text. A red mark means try the same character again. No backspace needed. Use the opposite hand for Shift. Press Esc to restart.</p>
   <h3>4. Build speed</h3>
   <p>Practice for ten minutes a day. Aim for two runs at 95% accuracy, then hide the hints or move on. Key review picks words containing your most missed characters. Correct hits gradually lower their priority. Without misses it uses home-row words.</p>
