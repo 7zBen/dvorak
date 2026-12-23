@@ -29,7 +29,7 @@ const lessons = [
   [
     "Home row",
     "AOEUI DHTNS",
-    "the and that an as it is in on to at a he she so do no has had this then these those out into one two ten nine sun sea sand hand seat heat hat tie ant east",
+    "the and that an as it is in on to at a he she so do no has had this then these those out into one none ten nine sun sea sand hand seat heat hat tie ant east",
   ],
   [
     "Hand rhythm",
@@ -221,10 +221,13 @@ function refresh(wrong = false) {
     chars[pos].getBoundingClientRect().top - box.getBoundingClientRect().top;
   const line = parseFloat(getComputedStyle(box).lineHeight);
   if (y > line * 2.7) box.scrollTop += Math.round(y - line * 1.15);
+  const target = ch === " " ? "Space" : ch;
+  $("mobileCue").textContent = wrong
+    ? "Try " + target + " again"
+    : pos + " / " + text.length + " characters";
   const hint = state.hints
     ? hints.get(ch) || "Use your device keyboard"
     : "Keep a steady rhythm";
-  const target = ch === " " ? "Space" : ch;
   $("cue").textContent =
     (wrong ? "Try " + target + " again · " : "") +
     hint +
@@ -480,7 +483,7 @@ $("settings").onclick = () => {
       <option value="us">US Dvorak</option>
     </select>
   </label>
-  <p>This sets the finger hints, symbol practice and physical keyboard simulation. Choose Dvorak separately on your device.</p>
+  <p>This sets symbol practice and physical keyboard simulation. Choose Dvorak separately on your device.</p>
   <label>Theme
     <select id="theme">
       <option value="auto">Automatic (device)</option>
@@ -490,7 +493,7 @@ $("settings").onclick = () => {
   </label>
   <label>Simulate Dvorak on QWERTY<input type="checkbox" id="simulate"></label>
   <p>Simulation uses physical key positions. For example, the QWERTY K key types T. Turn this off if your device already uses Dvorak.</p>
-  <label>Show finger hints<input type="checkbox" id="hints"></label>
+  <label class="desktopHint">Show finger hints<input type="checkbox" id="hints"></label>
   <label>Typing sounds<input type="checkbox" id="tones"></label>`,
   );
   $("layoutChoice").value = state.layout;
@@ -532,12 +535,12 @@ $("guide").onclick = $("help").onclick = () => {
   <p>UK Dvorak is the default. Shift+2 types &quot;, Shift+3 types £ and Shift+apostrophe types @. Choose US Dvorak in Settings if that matches your keyboard.</p>
   <p>On a phone, select Dvorak in your device’s keyboard settings, then tap the practice text. The site requests that autocorrect and automatic capitals stay off. If your keyboard still changes words, disable predictions in its settings.</p>
   <p>On a computer, add Dvorak in your operating system’s keyboard settings or enable physical QWERTY simulation here. Leave simulation off when using a Dvorak keyboard.</p>
-  <h3>2. Find home</h3>
-  <p>Rest your left fingers on A O E U and your right fingers on H T N S. Feel for the raised marks under U and H. Your index fingers also cover I and D. Follow the finger hint below the text and return home after every reach. Use either thumb for space.</p>
+  <h3>2. Find home on a physical keyboard</h3>
+  <p>Rest your left fingers on A O E U and your right fingers on H T N S. Feel for the raised marks under U and H. Your index fingers also cover I and D. Return home after every reach. Use either thumb for space.</p>
   <h3>3. Follow the blue cursor</h3>
   <p>Start typing to start the clock. Keep your eyes on the text. A red mark means try the same character again. No backspace needed. Use the opposite hand for Shift. Press Esc to restart.</p>
   <h3>4. Build speed</h3>
-  <p>Practice for ten minutes a day. Aim for two runs at 95% accuracy, then hide the hints or move on. Key review picks words containing your most missed characters. Correct hits gradually lower their priority. Without misses it uses home-row words.</p>
+  <p>Practice for ten minutes a day. Aim for two runs at 95% accuracy, then move on. Key review picks words containing your most missed characters. Correct hits gradually lower their priority. Without misses it uses home-row words.</p>
   <p>WPM counts five correct characters, including spaces, as one word. Accuracy measures correct presses divided by all attempts. Open a menu to pause. Progress stays in this browser.</p>
   <p>More practice at <a href="https://learn.dvorak.nl/" target="_blank" rel="noopener">Dvorak Keyboard Training</a> and <a href="https://www.keybr.com/" target="_blank" rel="noopener">keybr</a>.</p>
   <button class="primary" id="setup">Keyboard settings</button>`,

@@ -23,7 +23,7 @@ The localStorage key `dvorak.trainer.v1` holds a JSON object. It contains the ze
 
 ## Before shipping
 
-Run `node --check app.js` and serve the repository root with `python3 -m http.server 8080`. Open the site on port 8080. There is no checked-in automated test suite. Use a fresh browser profile for these checks.
+Run `node --check app.js` and serve the repository root with `python3 -m http.server 8080`. Open the site on port 8080. With the server running, run `python3 tests/practice.py` using Python 3.10+, Playwright and Chromium. This checks the cumulative letter sets, UK and US finger assignments and mobile progress cues. Coarse-pointer devices and screens up to 710 px wide show character progress instead of finger hints. Keep these checks aligned with intentional curriculum changes. Use a fresh browser profile for these checks.
 
 - Enter a wrong character and then the correct one. Check accuracy, cursor movement, the finger cue and Esc restart. With simulation enabled, physical K J D should type “the”.
 - At 320 px and desktop widths, verify wrapping and that the current character remains visible. Tap the text to focus the native input. Check both layouts in Symbols, including UK Shift+3 for £ and US Shift+3 for #. Check that composition events and hardware keystrokes score only once. Check the lesson chooser, weak-key review, results and progress after reloading.

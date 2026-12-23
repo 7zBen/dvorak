@@ -514,3 +514,16 @@ select {
     margin: 18px auto;
   }
 }
+
+#mobileCue {
+  display: none;
+}
+@media (pointer: coarse), (max-width: 710px) {
+  .desktopHint {
+    display: none;
+  }
+  #mobileCue {
+    display: inline;
+    font-variant-numeric: tabular-nums;
+  }
+}
