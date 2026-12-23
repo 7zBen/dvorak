@@ -5,7 +5,7 @@ Learn Dvorak is a desktop and mobile touch typing trainer. UK Dvorak is the defa
 ## Repository map
 
 - GitHub Pages serves the root of `main` directly. There is no bundler, framework, package installation, server API or account system. Keep asset URLs relative so they work under `/dvorak/`. The empty `.nojekyll` file enables plain static hosting.
-- `index.html` contains the header, statistics, exercise, native typing input and shared native dialog. Its small inline script restores manual theme choices before first paint. The main script is deferred.
+- `index.html` contains the header, statistics, exercise, native typing input and shared native dialog. The full-page guide uses the `#how-it-works` route. Switching views pauses typing and preserves the current attempt. Its small inline script restores manual theme choices before first paint. The main script is deferred.
 - `mark.svg` is the open-book keyboard logo used in the header and favicon. `fonts/` contains local DM Sans and JetBrains Mono files and their SIL licenses.
 - `style.css` controls typography, layout, cursor and error states, dialogs and responsive sizing. The root uses `color-scheme: light dark` and `light-dark()`. Automatic mode leaves the root inline scheme empty so device changes apply immediately. Test both themes when editing colors.
 - `app.js` is plain browser JavaScript. The SVG icon paths and lesson data come first, followed by storage, layout mapping, practice logic, input handlers and dialog screens. The final calls initialize sound controls and start the selected lesson.
@@ -23,7 +23,7 @@ The localStorage key `dvorak.trainer.v1` holds a JSON object. It contains the ze
 
 ## Before shipping
 
-Run `node --check app.js` and serve the repository root with `python3 -m http.server 8080`. Open the site on port 8080. With the server running, run `python3 tests/practice.py` using Python 3.10+, Playwright and Chromium. This checks the cumulative letter sets, UK and US finger assignments and mobile progress cues. Coarse-pointer devices and screens up to 710 px wide show character progress instead of finger hints. Keep these checks aligned with intentional curriculum changes. Use a fresh browser profile for these checks.
+Run `node --check app.js` and serve the repository root with `python3 -m http.server 8080`. Open the site on port 8080. With the server running, run `python3 tests/practice.py` using Python 3.10+, Playwright and Chromium. This checks the cumulative letter sets, UK and US finger assignments mobile progress cues, keyboard viewport resizing and guide navigation. Coarse-pointer devices and screens up to 710 px wide show character progress instead of finger hints. The visual viewport may shrink independently of the layout viewport when iOS opens the keyboard. Keep these checks aligned with intentional curriculum changes. Use a fresh browser profile for these checks.
 
 - Enter a wrong character and then the correct one. Check accuracy, cursor movement, the finger cue and Esc restart. With simulation enabled, physical K J D should type “the”.
 - At 320 px and desktop widths, verify wrapping and that the current character remains visible. Tap the text to focus the native input. Check both layouts in Symbols, including UK Shift+3 for £ and US Shift+3 for #. Check that composition events and hardware keystrokes score only once. Check the lesson chooser, weak-key review, results and progress after reloading.

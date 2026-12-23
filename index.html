@@ -23,8 +23,8 @@
         // The browser preference still works when storage is unavailable.
       }
     </script>
-    <link rel="stylesheet" href="style.css" />
-    <script defer src="app.js"></script>
+    <link rel="stylesheet" href="style.css?v=3" />
+    <script defer src="app.js?v=3"></script>
   </head>
   <body>
     <header>
@@ -39,7 +39,9 @@
           </button>
           <button id="lessons"><i data-i="book"></i>Lessons</button>
           <button id="progress"><i data-i="chart"></i>Progress</button>
-          <button id="guide"><i data-i="help"></i>How it works</button>
+          <a id="guide" href="#how-it-works"
+            ><i data-i="help"></i>How it works</a
+          >
         </nav>
         <div class="tools">
           <button id="sound"></button
@@ -49,7 +51,7 @@
         </div>
       </div>
     </header>
-    <main>
+    <main id="trainer">
       <section class="summary">
         <div>
           <div id="label"></div>
@@ -104,11 +106,100 @@
         <button id="begin">Tap to type <i data-i="arrow"></i></button>
       </div>
       <div class="foot">
-        <button id="help">
+        <a id="help" href="#how-it-works">
           <i data-i="bulb"></i>New to Dvorak? <strong>Start here</strong
           ><i data-i="arrow"></i>
-        </button>
+        </a>
       </div>
+    </main>
+    <main id="instructions" hidden>
+      <h1 tabindex="-1" id="guideTitle">How it works</h1>
+      <p class="intro">
+        Dvorak puts all five vowels on the left and common consonants on the
+        right. You can type “sound” using only the middle row. The first lessons
+        build on that pattern before you reach for new letters.
+      </p>
+      <section class="guideSection">
+        <h2>Choose your keyboard</h2>
+        <p>
+          Learn Dvorak starts with the UK layout. Change the site’s layout to
+          match your keyboard. This changes symbol practice and physical key
+          mapping. Your device controls which keyboard appears.
+        </p>
+        <button class="primary" id="setup" aria-haspopup="dialog">
+          <i data-i="gear"></i>Keyboard settings
+        </button>
+        <div class="deviceTips">
+          <section class="phoneTips">
+            <h3>On a phone or tablet</h3>
+            <p>
+              On iPhone, open Settings → General → Keyboard → Keyboards. Tap
+              your English keyboard and choose Dvorak. On Android, look under
+              Languages in your keyboard app for a Dvorak layout.
+            </p>
+            <p>
+              Tap the practice text to start. Try alternating thumbs when a word
+              switches sides. Use the number or symbol layer for punctuation. If
+              suggestions still change words, turn off predictions in your
+              keyboard settings.
+            </p>
+          </section>
+          <section class="computerTips">
+            <h3>On a physical keyboard</h3>
+            <p>
+              Choose Dvorak in your computer’s input settings or enable QWERTY
+              simulation here. With simulation on, the physical K, J and D keys
+              type “the”. Leave simulation off if you already use Dvorak.
+            </p>
+            <p>
+              Rest your fingers on A O E U and H T N S. Your index fingers also
+              cover I and D. Return home after each reach, use either thumb for
+              space and hold Shift with the opposite hand.
+            </p>
+            <p>
+              On UK Dvorak, Shift+2 gives a double quote, Shift+3 gives £ and
+              Shift+apostrophe gives @.
+            </p>
+          </section>
+        </div>
+      </section>
+      <section class="guideSection">
+        <h2>Follow the blue cursor</h2>
+        <p>
+          The first keystroke starts the clock. If the cursor turns red, retry
+          that character without using backspace. Use Restart or press Esc to
+          try the lesson again. Opening a menu or this guide pauses the clock.
+        </p>
+        <h2>Build speed gradually</h2>
+        <p>
+          Try two runs at 95% accuracy before moving on. Short sessions are
+          fine. On a phone, you can skip Numbers and Symbols until you want to
+          practise switching keyboard layers.
+        </p>
+        <p>
+          Key review picks words containing your most missed characters. Correct
+          hits gradually reduce their priority. With no missed keys, you’ll get
+          home-row words.
+        </p>
+        <p>
+          Words per minute (WPM) counts five correct characters, including
+          spaces, as one word. Accuracy measures correct presses as a percentage
+          of attempts. Results stay in this browser.
+        </p>
+        <p>
+          For more drills, visit
+          <a href="https://learn.dvorak.nl/" target="_blank" rel="noopener"
+            >Dvorak Keyboard Training</a
+          >
+          or
+          <a href="https://www.keybr.com/" target="_blank" rel="noopener"
+            >keybr</a
+          >.
+        </p>
+        <button class="primary" id="resume">
+          Back to practice <i data-i="arrow"></i>
+        </button>
+      </section>
     </main>
     <dialog aria-labelledby="heading">
       <div class="dialogTop">

@@ -51,6 +51,33 @@ def check_mobile(page):
     assert page.inner_text("#mobileCue") == "Try t again"
     page.keyboard.insert_text("t")
     assert page.inner_text("#mobileCue").startswith("1 /")
+    original = page.viewport_size
+    page.set_viewport_size({"width": original["width"], "height": 180})
+    page.wait_for_function("""() => {
+      const box = document.querySelector(".card").getBoundingClientRect();
+      return box.top >= 0 && box.bottom <= innerHeight;
+    }""")
+    assert page.evaluate("""() => {
+      for (const ch of text.slice(1, -1)) {
+        type(ch);
+        const r = chars[pos].getBoundingClientRect();
+        const box = $("exercise").getBoundingClientRect();
+        if (r.top < box.top - 1 || r.bottom > box.bottom + 1) return false;
+      }
+      return true;
+    }""")
+    page.set_viewport_size(original)
+    page.tap("#restart")
+    page.keyboard.insert_text("t")
+    page.tap("#guide")
+    page.wait_for_selector("#instructions")
+    assert page.url.endswith("#how-it-works")
+    assert not page.locator("dialog").is_visible()
+    page.tap("#setup")
+    assert page.locator("#layoutChoice").is_visible()
+    page.tap("#close")
+    page.tap("#resume")
+    assert page.inner_text("#mobileCue").startswith("1 /")
     page.tap("#settings")
     assert page.locator("#hints").is_hidden()
 

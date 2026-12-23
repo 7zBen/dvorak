@@ -96,17 +96,17 @@ nav {
   height: 100%;
   gap: 34px;
 }
-nav button,
+nav :is(button, a),
 .tools button {
   height: 100%;
   font-size: 15px;
   color: var(--muted);
   position: relative;
 }
-nav button[aria-current] {
+nav :is(button, a)[aria-current] {
   color: var(--blue);
 }
-nav button[aria-current]:after {
+nav :is(button, a)[aria-current]:after {
   content: "";
   position: absolute;
   bottom: -1px;
@@ -309,7 +309,7 @@ kbd {
   color: var(--muted);
   font-size: 14px;
 }
-.foot button {
+.foot a {
   font-weight: 500;
   gap: 6px;
 }
@@ -408,7 +408,7 @@ select {
   nav {
     gap: 18px;
   }
-  nav button {
+  nav :is(button, a) {
     font-size: 14px;
   }
   nav i {
@@ -437,7 +437,7 @@ select {
     height: 44px;
     gap: 0;
   }
-  nav button {
+  nav :is(button, a) {
     font-size: 13px;
   }
   main {
@@ -526,4 +526,63 @@ select {
     display: inline;
     font-variant-numeric: tabular-nums;
   }
+}
+
+#instructions {
+  max-width: 800px;
+  padding: 0 8px 30px;
+}
+#guideTitle {
+  font-size: clamp(30px, 5vw, 44px);
+  letter-spacing: -1.4px;
+  outline: none;
+}
+.intro {
+  margin: 16px 0 26px;
+  font-size: 18px;
+}
+.guideSection {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: clamp(18px, 4vw, 32px);
+  margin-bottom: 20px;
+}
+.guideSection h2 {
+  font-size: 23px;
+}
+.guideSection a {
+  color: var(--blue);
+  text-decoration: underline;
+  display: inline;
+}
+.deviceTips {
+  display: flex;
+  flex-direction: column;
+}
+.deviceTips section {
+  border-top: 1px solid var(--line);
+  margin-top: 20px;
+}
+.deviceTips section p:last-child {
+  margin-bottom: 0;
+}
+@media (pointer: fine) and (min-width: 711px) {
+  .computerTips {
+    order: -1;
+  }
+}
+@media (pointer: coarse), (max-width: 710px) {
+  #trainer:has(#typing:focus) .foot {
+    visibility: hidden;
+  }
+}
+.compactTyping #exercise {
+  margin: 8px 14px;
+  font-size: 17px;
+  line-height: 1.5;
+  height: 4.5em;
+}
+.compactTyping .strip {
+  min-height: 40px;
 }

@@ -220,7 +220,9 @@ function refresh(wrong = false) {
   const y =
     chars[pos].getBoundingClientRect().top - box.getBoundingClientRect().top;
   const line = parseFloat(getComputedStyle(box).lineHeight);
-  if (y > line * 2.7) box.scrollTop += Math.round(y - line * 1.15);
+  if (y < 0 || y + chars[pos].offsetHeight > box.clientHeight + 1) {
+    box.scrollTop += Math.round(y - line * 1.15);
+  }
   const target = ch === " " ? "Space" : ch;
   $("mobileCue").textContent = wrong
     ? "Try " + target + " again"
@@ -255,9 +257,36 @@ function pause() {
 }
 window.addEventListener("blur", pause);
 document.addEventListener("visibilitychange", pause);
-window.addEventListener("resize", () => {
-  if (!finished) refresh();
-});
+// iOS can shrink only the visual viewport when the native keyboard opens.
+const viewport = window.visualViewport;
+const card = document.querySelector(".card");
+function fitPractice() {
+  const height = viewport?.height ?? innerHeight;
+  const focused = document.activeElement === input;
+  // Leave room to scroll when the keyboard overlays the layout viewport.
+  $("trainer").style.paddingBottom =
+    focused && height < innerHeight ? innerHeight - height + "px" : "";
+  document.body.classList.toggle("compactTyping", focused && height < 420);
+  if ($("trainer").hidden || finished) return;
+  refresh(chars[pos].classList.contains("error"));
+  if (!focused || (viewport && viewport.scale > 1)) return;
+  const top = viewport?.offsetTop ?? 0;
+  const rect = card.getBoundingClientRect();
+  const bottom = top + height - 12;
+  if (rect.bottom > bottom || rect.top < top) {
+    window.scrollBy(
+      0,
+      rect.top - top - Math.max(0, (height - rect.height) / 2),
+    );
+  }
+}
+function scheduleFit() {
+  requestAnimationFrame(fitPractice);
+}
+window.addEventListener("resize", scheduleFit);
+viewport?.addEventListener("resize", scheduleFit);
+input.addEventListener("focus", scheduleFit);
+input.addEventListener("blur", scheduleFit);
 let audio;
 function beep(ok) {
   if (!state.sound || !window.AudioContext) return;
@@ -292,7 +321,14 @@ function type(ch) {
   if (pos === text.length) complete();
 }
 document.addEventListener("keydown", (e) => {
-  if (dialog.open || e.ctrlKey || e.altKey || e.metaKey || e.isComposing)
+  if (
+    $("trainer").hidden ||
+    dialog.open ||
+    e.ctrlKey ||
+    e.altKey ||
+    e.metaKey ||
+    e.isComposing
+  )
     return;
   if (e.key === "Escape") {
     restart();
@@ -357,6 +393,7 @@ function show(title, html) {
 }
 function select(index) {
   dialog.close();
+  returnToPractice();
   start(index);
   input.focus({ preventScroll: true });
 }
@@ -366,11 +403,13 @@ function restart() {
 }
 $("restart").onclick = restart;
 $("practice").onclick = () => {
+  returnToPractice();
   if (finished) restart();
   input.focus();
 };
 $("close").onclick = () => dialog.close();
 dialog.addEventListener("click", (e) => {
+  if (e.target !== dialog) return;
   const b = dialog.getBoundingClientRect();
   if (
     e.clientX < b.left ||
@@ -458,8 +497,11 @@ $("progress").onclick = () => {
         .map((c) => (c === " " ? "Space" : c))
         .join("  ")
     : "";
-  $("train").onclick = () =>
-    weakKeys().length ? select(lessons.length - 1) : dialog.close();
+  $("train").onclick = () => {
+    if (weakKeys().length) return select(lessons.length - 1);
+    dialog.close();
+    $("practice").click();
+  };
 };
 function soundIcon() {
   $("sound").innerHTML = icon(state.sound ? "sound" : "mute");
@@ -526,26 +568,31 @@ $("settings").onclick = () => {
   }
 };
 $("layout").onclick = $("settings").onclick;
-$("guide").onclick = $("help").onclick = () => {
-  show(
-    "How it works",
-    `<h3>Why Dvorak?</h3>
-  <p>Dvorak puts the vowels on the left and many common consonants on the right. You can type whole words like “sound” without leaving the home row. These drills build from those words to longer reaches and natural sentences.</p>
-  <h3>1. Choose your keyboard</h3>
-  <p>UK Dvorak is the default. Shift+2 types &quot;, Shift+3 types £ and Shift+apostrophe types @. Choose US Dvorak in Settings if that matches your keyboard.</p>
-  <p>On a phone, select Dvorak in your device’s keyboard settings, then tap the practice text. The site requests that autocorrect and automatic capitals stay off. If your keyboard still changes words, disable predictions in its settings.</p>
-  <p>On a computer, add Dvorak in your operating system’s keyboard settings or enable physical QWERTY simulation here. Leave simulation off when using a Dvorak keyboard.</p>
-  <h3>2. Find home on a physical keyboard</h3>
-  <p>Rest your left fingers on A O E U and your right fingers on H T N S. Feel for the raised marks under U and H. Your index fingers also cover I and D. Return home after every reach. Use either thumb for space.</p>
-  <h3>3. Follow the blue cursor</h3>
-  <p>Start typing to start the clock. Keep your eyes on the text. A red mark means try the same character again. No backspace needed. Use the opposite hand for Shift. Press Esc to restart.</p>
-  <h3>4. Build speed</h3>
-  <p>Practice for ten minutes a day. Aim for two runs at 95% accuracy, then move on. Key review picks words containing your most missed characters. Correct hits gradually lower their priority. Without misses it uses home-row words.</p>
-  <p>WPM counts five correct characters, including spaces, as one word. Accuracy measures correct presses divided by all attempts. Open a menu to pause. Progress stays in this browser.</p>
-  <p>More practice at <a href="https://learn.dvorak.nl/" target="_blank" rel="noopener">Dvorak Keyboard Training</a> and <a href="https://www.keybr.com/" target="_blank" rel="noopener">keybr</a>.</p>
-  <button class="primary" id="setup">Keyboard settings</button>`,
-  );
-  $("setup").onclick = $("settings").onclick;
-};
+$("setup").onclick = $("settings").onclick;
+$("resume").onclick = $("practice").onclick;
+
+function renderPage() {
+  const reading = location.hash === "#how-it-works";
+  if (dialog.open) dialog.close();
+  pause();
+  $("trainer").hidden = reading;
+  $("instructions").hidden = !reading;
+  $("guide").removeAttribute("aria-current");
+  $("practice").removeAttribute("aria-current");
+  $(reading ? "guide" : "practice").setAttribute("aria-current", "page");
+  document.title = reading
+    ? "How it works — Learn Dvorak"
+    : "Learn Dvorak — Touch typing practice";
+  if (reading) $("guideTitle").focus({ preventScroll: true });
+  else refresh(chars[pos]?.classList.contains("error"));
+  window.scrollTo(0, 0);
+}
+function returnToPractice() {
+  if (!$("trainer").hidden) return;
+  history.pushState(null, "", location.pathname + location.search);
+  renderPage();
+}
+window.addEventListener("hashchange", renderPage);
 soundIcon();
 start();
+renderPage();
