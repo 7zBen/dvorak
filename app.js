@@ -1,0 +1,553 @@
+const $ = (id) => document.getElementById(id);
+const paths = {
+  keyboard:
+    "M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8",
+  book: "M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14",
+  chart: "M5 20V11M12 20V4M19 20V8",
+  help: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3q-1 .5-1 2M12 17h.01",
+  sound: "M11 4 5 9H2v6h3l6 5zM15 9q3 3 0 6M18 5q7 7 0 14",
+  mute: "M11 4 5 9H2v6h3l6 5zM16 10l5 5m0-5-5 5",
+  gear: "M10 2h4l.7 2.5 2 .9 2.5-.8 2.1 3.6-1.8 2v3.6l1.8 2-2.1 3.6-2.5-.8-2 .9L14 22h-4l-.7-2.5-2-.9-2.5.8-2.1-3.6 1.8-2v-3.6l-1.8-2 2.1-3.6 2.5.8 2-.9zM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0",
+  down: "M6 9l6 6 6-6",
+  speed: "M3 18a10 10 0 1 1 18 0zM12 14l5-6",
+  target:
+    "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 12h.01",
+  clock: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2",
+  hand: "M6 13V6a1.75 1.75 0 0 1 3.5 0v5-7a1.75 1.75 0 0 1 3.5 0v7-5a1.75 1.75 0 0 1 3.5 0v6-3a1.75 1.75 0 0 1 3.5 0v6a7 7 0 0 1-13 4l-5-7q-.5-3 2-2z",
+  restart: "M3 11a9 9 0 1 1 2 7M3 5v6h6",
+  bulb: "M9 17q0-2-2-4a7 7 0 1 1 10 0q-2 2-2 4zM10 21h4",
+  arrow: "M4 12h16m-6-6 6 6-6 6",
+  close: "M6 6l12 12M6 18 18 6",
+};
+const icon = (name) =>
+  `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
+document
+  .querySelectorAll("[data-i]")
+  .forEach((i) => (i.innerHTML = icon(i.dataset.i)));
+
+const lessons = [
+  [
+    "Home row",
+    "AOEUI DHTNS",
+    "the and that an as it is in on to at a he she so do no has had this then these those out into one two ten nine sun sea sand hand seat heat hat tie ant east",
+  ],
+  [
+    "Hand rhythm",
+    "Alternating hands",
+    "an on it is as at to in no so do us oh ha hi he see sea sat sit set hot hit hut hen tin tan net not dot did dad end send sent stone sound stand",
+  ],
+  [
+    "Top row",
+    "Y F G",
+    "you yes yet day they say stay toy any eyes fit fog fast fish feet find food often going song night thing again good get guide",
+  ],
+  [
+    "Right reach",
+    "C R L",
+    "can each catch clear clean call carry care cold city car run red right rain read real rest round road long light line late little learn let all only close story",
+  ],
+  [
+    "Left reach",
+    "P J K",
+    "people paper pen plan play open stop place step sleep point just join joke jar joy jet key keep kind take look like think knee",
+  ],
+  [
+    "Lower row",
+    "M W V",
+    "more most made time make home room small move warm water window work world well write when where way wave very voice have live give over every never even",
+  ],
+  [
+    "Outer keys",
+    "B X Q Z",
+    "book back bring blue body best build above both box next six mix extra text quiet quite quick equal question zoo zero size lazy zip frozen quiz",
+  ],
+  [
+    "Word flow",
+    "All letters",
+    "the quick brown fox jumps over the lazy dog a quiet breeze moves through the trees while we walk home from the market and talk about our next trip",
+  ],
+  [
+    "Punctuation",
+    ", . ’ ;",
+    "it's time to rest, then try again. don't look down; let your fingers find the keys. slow, steady strokes build a smooth rhythm.",
+  ],
+  [
+    "Capitals",
+    "Shift",
+    "Take a deep breath. Keep your wrists relaxed and your eyes on the screen. Can you type this line at a steady pace? Yes, you can!",
+  ],
+  [
+    "Numbers",
+    "0–9",
+    "12 34 56 78 90 2026 1984 365 247 58 60 123 456 789 0 10 20 30 40 50 60 70 80 90 100",
+  ],
+  [
+    "Symbols",
+    "Special keys",
+    'one-two a/b 2+2=4 50% $10 #1 @home (yes) "hello" [abc] a_b 3:00 x*y 5>2 1<3 a&b {key} ^ | ~ ` \\',
+  ],
+  [
+    "Speed run",
+    "Common words",
+    "the of and to a in is you that it he was for on are as with his they at be this have from or one had by word but what some we can out other were all there when up use your how said an each she which do their time if will way about many then them would write like so these her long make thing see him two has look more day could go come did number sound no most people",
+  ],
+  [
+    "Real text",
+    "Mixed practice",
+    'On the first day of spring, Mia took the 8:15 train to the coast. She packed a notebook, two apples and a map. By noon she could see the bright blue sea. "Where next?" she asked. A small sign pointed west, toward a quiet beach just 3 miles away.',
+  ],
+  ["Key review", "Personalized", ""],
+];
+const storageKey = "dvorak.trainer.v1";
+let state = {
+  lesson: 0,
+  results: [],
+  misses: {},
+  sound: false,
+  simulate: false,
+  hints: true,
+};
+let persistent = true;
+try {
+  Object.assign(state, JSON.parse(localStorage.getItem(storageKey)));
+} catch {
+  persistent = false;
+}
+function save() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(state));
+  } catch {
+    persistent = false;
+  }
+}
+const dialog = document.querySelector("dialog");
+const keys = {},
+  positions = {},
+  shifted = {};
+const fingers = [
+  "pinky",
+  "ring",
+  "middle",
+  "index",
+  "index",
+  "index",
+  "index",
+  "middle",
+  "ring",
+  "pinky",
+];
+const rows = [
+  ["`1234567890[]", "~!@#$%^&*(){}", "`1234567890-=", -1],
+  ["',.pyfgcrl/=\\", '"<>PYFGCRL?+|', "qwertyuiop[]\\", 0],
+  ["aoeuidhtns-", "AOEUIDHTNS_", "asdfghjkl;'", 0],
+  [";qjkxbmwvz", ":QJKXBMWVZ", "zxcvbnm,./", 0],
+];
+let shift = false;
+function addKey(row, value, label, width, finger, extra = "") {
+  const key = document.createElement("button");
+  key.textContent = label;
+  key.className = "key " + finger + " " + extra;
+  key.style.flex = width + " 1 0";
+  row.append(key);
+  if (value) {
+    keys[value] = key;
+    key.onclick = () => {
+      if (value === "Shift") {
+        shift = !shift;
+        updateLabels();
+        return;
+      }
+      type(shift ? key.dataset.upper || value : value);
+      shift = false;
+      updateLabels();
+    };
+  } else key.disabled = true;
+  return key;
+}
+function newRow() {
+  const row = document.createElement("div");
+  row.className = "row";
+  $("board").append(row);
+  return row;
+}
+rows.forEach(([letters, upper, qwerty, offset], r) => {
+  const row = newRow();
+  if (r === 1) addKey(row, null, "Tab", 1.5, "mod wide");
+  if (r === 2) addKey(row, null, "Caps Lock", 1.85, "mod wide");
+  if (r === 3) addKey(row, "Shift", "Shift", 2.35, "mod");
+  [...letters].forEach((ch, i) => {
+    const n = i + offset;
+    const extra = "uh".includes(ch) ? "bump" : "";
+    const key = addKey(
+      row,
+      ch,
+      ch.toUpperCase(),
+      r === 1 && i === 12 ? 1.5 : 1,
+      fingers[Math.max(0, Math.min(n, 9))],
+      extra,
+    );
+    key.dataset.upper = upper[i];
+    key.dataset.hand = n < 5 ? "Left" : "Right";
+    positions[qwerty[i]] = ch;
+    shifted[upper[i]] = ch;
+  });
+  if (r === 0) addKey(row, null, "⌫", 2.1, "wide");
+  if (r === 2) addKey(row, null, "Enter", 2.35, "mod wide");
+  if (r === 3)
+    addKey(row, "Shift2", "Shift", 2.95, "mod wide").onclick =
+      keys.Shift.onclick;
+});
+const bottom = newRow();
+for (const name of ["Ctrl", "Alt", "⌘", "Space", "⌘", "Alt", "Ctrl"]) {
+  if (name === "Space") addKey(bottom, " ", name, 7, "thumb mod");
+  else addKey(bottom, null, name, 1.27, "mod wide");
+}
+function updateLabels() {
+  for (const [ch, key] of Object.entries(keys)) {
+    if (key.dataset.upper)
+      key.textContent = shift ? key.dataset.upper : ch.toUpperCase();
+  }
+  keys.Shift.classList.toggle("pressed", shift);
+  keys.Shift2.classList.toggle("pressed", shift);
+}
+$("legend").innerHTML = ["Pinky", "Ring", "Middle", "Index", "Thumb"]
+  .map((f) => `<span class="${f.toLowerCase()}">${f}</span>`)
+  .join("");
+let text, chars, pos, errors, elapsed, last, finished, sessionMisses;
+const pad = (n) => String(n).padStart(2, "0");
+function weakKeys() {
+  return Object.keys(state.misses)
+    .filter((k) => state.misses[k] > 0)
+    .sort((a, b) => state.misses[b] - state.misses[a])
+    .slice(0, 5);
+}
+function review() {
+  const weak = weakKeys();
+  if (!weak.length) return lessons[0][2];
+  const pool = lessons.flatMap((l) => l[2].split(" "));
+  return Array.from({ length: 25 }, (_, i) => {
+    const ch = weak[i % weak.length];
+    const choices = pool.filter((w) => w.includes(ch));
+    return choices[Math.floor(Math.random() * choices.length)] || ch;
+  }).join(" ");
+}
+function start(index = state.lesson, repeat = false) {
+  state.lesson = index;
+  save();
+  const [name, , sample] = lessons[index];
+  $("title").textContent = name;
+  $("label").textContent = "Lesson " + pad(index + 1);
+  if (!repeat) text = sample || review();
+  pos = errors = elapsed = last = 0;
+  shift = finished = false;
+  sessionMisses = {};
+  updateLabels();
+  chars = [...text].map((ch) => {
+    const span = document.createElement("span");
+    span.textContent = ch;
+    return span;
+  });
+  $("words").replaceChildren(...chars);
+  $("exercise").scrollTop = 0;
+  refresh();
+  stats();
+}
+function refresh(wrong = false) {
+  $("meter").style.width = (pos / text.length) * 100 + "%";
+  document
+    .querySelectorAll(".key.active")
+    .forEach((k) => k.classList.remove("active"));
+  if (pos === text.length) return;
+  chars[pos].className = wrong ? "current error" : "current";
+  const ch = text[pos],
+    key = keys[shifted[ch] || ch];
+  const box = $("exercise");
+  const y =
+    chars[pos].getBoundingClientRect().top - box.getBoundingClientRect().top;
+  const line = parseFloat(getComputedStyle(box).lineHeight);
+  if (y > line * 2.7) box.scrollTop += Math.round(y - line * 1.15);
+  let hint =
+    ch === " "
+      ? "Either thumb"
+      : key.dataset.hand + " " + key.classList[1] + " finger";
+  if (state.hints) {
+    key.classList.add("active");
+    if (shifted[ch]) {
+      const left = key.dataset.hand === "Right";
+      keys[left || !keys.Shift2.offsetWidth ? "Shift" : "Shift2"].classList.add(
+        "active",
+      );
+      hint = (left ? "Left" : "Right") + " Shift + " + hint.toLowerCase();
+    }
+  } else hint = "Keep a steady rhythm";
+  const target = ch === " " ? "Space" : ch;
+  $("cue").textContent =
+    (wrong ? "Try " + target + " again · " : "") +
+    hint +
+    (state.simulate ? " · QWERTY mode" : "");
+}
+function stats() {
+  const sec = Math.floor(elapsed / 1000);
+  $("time").textContent = Math.floor(sec / 60) + ":" + pad(sec % 60);
+  $("wpm").textContent =
+    elapsed >= 1000 ? Math.round((pos * 12000) / elapsed) : 0;
+  $("accuracy").textContent =
+    (pos + errors ? Math.round((100 * pos) / (pos + errors)) : 100) + "%";
+}
+function tick() {
+  if (!last) return;
+  const now = performance.now();
+  elapsed += now - last;
+  last = now;
+  stats();
+}
+setInterval(tick, 250);
+function pause() {
+  tick();
+  last = 0;
+}
+window.addEventListener("blur", pause);
+document.addEventListener("visibilitychange", pause);
+window.addEventListener("resize", () => {
+  if (!finished) refresh();
+});
+let audio;
+function beep(ok) {
+  if (!state.sound || !window.AudioContext) return;
+  audio ||= new AudioContext();
+  const tone = audio.createOscillator(),
+    gain = audio.createGain();
+  tone.frequency.value = ok ? 620 : 180;
+  gain.gain.setValueAtTime(0.07, audio.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.09);
+  tone.connect(gain).connect(audio.destination);
+  tone.start();
+  tone.stop(audio.currentTime + 0.1);
+}
+function type(ch) {
+  if (dialog.open || finished) return;
+  tick();
+  last = performance.now();
+  const expected = text[pos],
+    ok = expected === ch;
+  beep(ok);
+  if (ok) {
+    chars[pos++].className = "done";
+    if (state.misses[ch])
+      state.misses[ch] = Math.max(0, state.misses[ch] - 0.25);
+  } else {
+    errors++;
+    sessionMisses[expected] = (sessionMisses[expected] || 0) + 1;
+    state.misses[expected] = (state.misses[expected] || 0) + 1;
+    const key = keys[shifted[ch] || ch];
+    if (key) {
+      key.classList.add("wrong");
+      setTimeout(() => key.classList.remove("wrong"), 180);
+    }
+  }
+  stats();
+  refresh(!ok);
+  if (pos === text.length) complete();
+}
+const codes = [
+  "Backquote Digit1 Digit2 Digit3 Digit4 Digit5 Digit6 Digit7 Digit8 Digit9 Digit0 Minus Equal",
+  "KeyQ KeyW KeyE KeyR KeyT KeyY KeyU KeyI KeyO KeyP BracketLeft BracketRight Backslash",
+  "KeyA KeyS KeyD KeyF KeyG KeyH KeyJ KeyK KeyL Semicolon Quote",
+  "KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma Period Slash",
+];
+const physical = {};
+codes.forEach((row, r) =>
+  row
+    .split(" ")
+    .forEach((code, i) => (physical[code] = positions[rows[r][2][i]])),
+);
+document.addEventListener("keydown", (e) => {
+  if (dialog.open || e.ctrlKey || e.altKey || e.metaKey || e.isComposing)
+    return;
+  if (e.key === "Escape") {
+    restart();
+    return;
+  }
+  if (e.key.length !== 1) return;
+  if (
+    e.key === " " &&
+    e.target.matches("button:focus-visible,a:focus-visible") &&
+    !last
+  )
+    return;
+  e.preventDefault();
+  if (e.repeat) return;
+  const raw = state.simulate && physical[e.code];
+  type(raw ? (e.shiftKey ? keys[raw].dataset.upper : raw) : e.key);
+});
+function show(title, html) {
+  pause();
+  $("heading").textContent = title;
+  $("content").innerHTML = html;
+  if (!dialog.open) dialog.showModal();
+  dialog.scrollTop = 0;
+}
+function select(index) {
+  dialog.close();
+  start(index);
+  $("exercise").focus({ preventScroll: true });
+}
+function restart() {
+  start(state.lesson, true);
+  $("exercise").focus({ preventScroll: true });
+}
+$("restart").onclick = restart;
+$("practice").onclick = () => {
+  if (finished) restart();
+  $("exercise").focus();
+};
+$("close").onclick = () => dialog.close();
+dialog.addEventListener("click", (e) => {
+  const b = dialog.getBoundingClientRect();
+  if (
+    e.clientX < b.left ||
+    e.clientX > b.right ||
+    e.clientY < b.top ||
+    e.clientY > b.bottom
+  )
+    dialog.close();
+});
+dialog.onclose = () => {
+  if (finished) restart();
+  else $("exercise").focus({ preventScroll: true });
+};
+function complete() {
+  pause();
+  finished = true;
+  const i = state.lesson;
+  const result = {
+    i,
+    wpm: Number($("wpm").textContent),
+    accuracy: parseInt($("accuracy").textContent),
+    date: Date.now(),
+  };
+  state.results.push(result);
+  save();
+  const next = (i + 1) % lessons.length;
+  const missed = Object.keys(sessionMisses)
+    .sort((a, b) => sessionMisses[b] - sessionMisses[a])
+    .slice(0, 5);
+  show(
+    "Lesson complete",
+    `<h3>${lessons[i][0]}</h3>
+    <p>${result.wpm} WPM · ${result.accuracy}% accuracy · ${$("time").textContent}</p>
+    <p>${result.accuracy >= 95 ? "Great accuracy. Try keeping that rhythm in the next lesson." : "Slow down and aim for 95% accuracy before moving on."}</p>
+    <p id="missed"></p><button class="primary" id="next">Next · ${lessons[next][0]}</button>
+    <button class="secondary" id="again">Repeat</button>${missed.length ? '<button class="secondary" id="review">Review keys</button>' : ""}`,
+  );
+  $("missed").textContent = missed.length
+    ? "Practice these keys again — " +
+      missed.map((c) => (c === " " ? "Space" : c)).join("  ")
+    : "Perfect run!";
+  $("next").onclick = () => select(next);
+  $("again").onclick = () => dialog.close();
+  if (missed.length) $("review").onclick = () => select(lessons.length - 1);
+}
+$("lessons").onclick = $("choose").onclick = () => {
+  show(
+    "Lessons",
+    "<p>Start on the home row. Aim for 95% accuracy twice in a row before adding speed.</p>" +
+      lessons
+        .map(
+          ([name, focus], i) =>
+            `<button class="item" data-index="${i}"><span>${pad(i + 1)} &nbsp; ${name} ${state.results.some((r) => r.i === i && r.accuracy >= 95) ? "✓" : ""}</span><small>${focus}</small></button>`,
+        )
+        .join(""),
+  );
+  dialog
+    .querySelectorAll(".item")
+    .forEach((b) => (b.onclick = () => select(+b.dataset.index)));
+};
+$("progress").onclick = () => {
+  const results = state.results;
+  const best = results.reduce(
+    (best, r) => (r.accuracy >= 95 ? Math.max(best, r.wpm) : best),
+    0,
+  );
+  show(
+    "Progress",
+    `<p>${persistent ? "Your lesson, results and settings are saved in this browser. Clearing site data erases them." : "Storage unavailable. Results last for this visit only."}</p>
+    <h3>${results.length} runs · ${best} best WPM</h3><p>Best speed counts runs with at least 95% accuracy.</p>
+    <p id="weak"></p><button class="primary" id="train">${weakKeys().length ? "Review weak keys" : "Continue practice"}</button>
+    <h3>Recent runs</h3>${
+      results
+        .slice(-10)
+        .reverse()
+        .map(
+          (r) =>
+            `<div class="item"><span>${lessons[r.i][0]}<br><small>${new Date(r.date).toLocaleDateString()}</small></span>${r.wpm} WPM · ${r.accuracy}%</div>`,
+        )
+        .join("") || "<p>Finish a lesson to see your results here.</p>"
+    }`,
+  );
+  $("weak").textContent = weakKeys().length
+    ? "Focus keys — " +
+      weakKeys()
+        .map((c) => (c === " " ? "Space" : c))
+        .join("  ")
+    : "";
+  $("train").onclick = () =>
+    weakKeys().length ? select(lessons.length - 1) : dialog.close();
+};
+function soundIcon() {
+  $("sound").innerHTML = icon(state.sound ? "sound" : "mute");
+  $("sound").title = state.sound
+    ? "Mute typing sounds"
+    : "Enable typing sounds";
+  $("sound").setAttribute("aria-label", $("sound").title);
+}
+$("sound").onclick = () => {
+  state.sound = !state.sound;
+  save();
+  soundIcon();
+  beep(true);
+};
+$("settings").onclick = () => {
+  show(
+    "Settings",
+    `<label>Simulate Dvorak on QWERTY<input type="checkbox" id="simulate"></label>
+  <p>On a physical keyboard, press the key in the highlighted position. For example, the QWERTY K key types T. Turn this off if your device already uses Dvorak.</p>
+  <label>Show next key and finger hint<input type="checkbox" id="hints"></label>
+  <label>Typing sounds<input type="checkbox" id="tones"></label>`,
+  );
+  for (const [id, field] of [
+    ["simulate", "simulate"],
+    ["hints", "hints"],
+    ["tones", "sound"],
+  ]) {
+    $(id).checked = state[field];
+    $(id).onchange = () => {
+      state[field] = $(id).checked;
+      save();
+      soundIcon();
+      refresh();
+    };
+  }
+};
+$("guide").onclick = $("help").onclick = () => {
+  show(
+    "How it works",
+    `<h3>Why Dvorak?</h3>
+  <p>Dvorak puts the vowels on the left and many common consonants on the right. You can type whole words like “sound” without leaving the home row. These drills build from those words to longer reaches and natural sentences.</p>
+  <h3>1. Choose your keyboard</h3>
+  <p>Using QWERTY? Enable simulation in Settings to practice by physical position. To use Dvorak everywhere, add US Dvorak under Windows Language options, macOS Keyboard → Input Sources, or Linux Keyboard → Input Sources. With Dvorak active, leave simulation off.</p>
+  <p>On a phone, tap the colored keys directly. Tap Shift once for capitals or symbols. No text field opens, so autocorrect cannot replace words. Use a physical keyboard for ten-finger technique.</p>
+  <h3>2. Find home</h3>
+  <p>Rest your left fingers on A O E U and your right fingers on H T N S. Feel for the raised marks under U and H. Your index fingers also cover I and D. Match each key color to the finger legend, then return home after every reach. Use either thumb for space.</p>
+  <h3>3. Follow the blue key</h3>
+  <p>Start typing to start the clock. Keep your eyes on the text. A red mark means try the same character again. No backspace needed. Use the opposite hand for Shift. Press Esc to restart.</p>
+  <h3>4. Build speed</h3>
+  <p>Practice for ten minutes a day. Aim for two runs at 95% accuracy, then hide the hints or move on. Key review picks words containing your most missed characters. Correct hits gradually lower their priority. Without misses it uses home-row words.</p>
+  <p>WPM counts five correct characters, including spaces, as one word. Accuracy measures correct presses divided by all attempts. Open a menu to pause. Progress stays in this browser.</p>
+  <p>More practice at <a href="https://learn.dvorak.nl/" target="_blank" rel="noopener">Dvorak Keyboard Training</a> and <a href="https://www.keybr.com/" target="_blank" rel="noopener">keybr</a>.</p>
+  <button class="primary" id="setup">Keyboard settings</button>`,
+  );
+  $("setup").onclick = $("settings").onclick;
+};
+soundIcon();
+start();

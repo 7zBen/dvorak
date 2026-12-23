@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dvorak — Touch typing practice</title>
+    <meta
+      name="description"
+      content="Learn Dvorak touch typing with guided lessons, finger hints and personalized practice. Track your speed and accuracy on your device."
+    />
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <a class="brand" href="./"
+          ><img src="mark.svg" width="39" alt="" />Dvorak</a
+        >
+        <nav aria-label="Main">
+          <button id="practice" aria-current="page">
+            <i data-i="keyboard"></i>Practice
+          </button>
+          <button id="lessons"><i data-i="book"></i>Lessons</button>
+          <button id="progress"><i data-i="chart"></i>Progress</button>
+          <button id="guide"><i data-i="help"></i>How it works</button>
+        </nav>
+        <div class="tools">
+          <button id="sound"></button
+          ><button id="settings" aria-label="Settings" title="Settings">
+            <i data-i="gear"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <section class="summary">
+        <div>
+          <div id="label"></div>
+          <h1>
+            <button id="choose" aria-haspopup="dialog">
+              <span id="title"></span><i data-i="down"></i>
+            </button>
+          </h1>
+        </div>
+        <div class="stats">
+          <div><i data-i="speed"></i><b id="wpm">0</b><small>WPM</small></div>
+          <div>
+            <i data-i="target"></i><b id="accuracy">100%</b
+            ><small>Accuracy</small>
+          </div>
+          <div>
+            <i data-i="clock"></i><b id="time">0:00</b><small>Time</small>
+          </div>
+        </div>
+      </section>
+      <section class="card" aria-label="Typing practice">
+        <div id="meter"></div>
+        <div
+          id="exercise"
+          tabindex="0"
+          role="group"
+          aria-label="Type the following text"
+        >
+          <div id="words"></div>
+        </div>
+        <div class="strip">
+          <div class="cue">
+            <i data-i="hand"></i><span id="cue" aria-live="polite"></span>
+          </div>
+          <button id="restart" title="Restart exercise (Esc)">
+            <i data-i="restart"></i>Restart <kbd>Esc</kbd>
+          </button>
+        </div>
+      </section>
+      <section id="board" aria-label="Interactive Dvorak keyboard"></section>
+      <div id="legend"></div>
+      <div class="foot">
+        <button id="help">
+          <i data-i="bulb"></i>New to Dvorak? <strong>Start here</strong
+          ><i data-i="arrow"></i>
+        </button>
+      </div>
+    </main>
+    <dialog aria-labelledby="heading">
+      <div class="dialogTop">
+        <h2 id="heading"></h2>
+        <button id="close" aria-label="Close"><i data-i="close"></i></button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+  </body>
+</html>
