@@ -43,6 +43,40 @@ def check_hints(page, uk):
     page.keyboard.press("Escape")
 
 
+def check_keyboard(page):
+    assert page.locator("#board").is_visible()
+    assert page.locator("#board button, #board [tabindex]").count() == 0
+    page.locator("#board").click(force=True)
+    assert page.evaluate("pos === 0 && errors === 0")
+    page.click("#settings")
+    page.check("#simulate")
+    page.click("#close")
+    for key, letter in zip("kjd", "THE", strict=True):
+        target = page.locator("#board .active")
+        assert target.inner_text() == letter
+        assert target.get_attribute("data-qwerty") == key.upper()
+        page.keyboard.press(key)
+    assert page.locator("#board .active").inner_text() == "Space"
+    page.keyboard.press("Escape")
+    for layout in ("us", "uk"):
+        page.click("#settings")
+        page.select_option("#layoutChoice", layout)
+        page.click("#close")
+        assert page.evaluate("""() => [...physical].every(([code, key]) => {
+          highlightKey(key.upper);
+          const side = hints.get(key.upper).split(" ")[0];
+          return keycaps.get(code).textContent === key.upper &&
+            keycaps.get(code).classList.contains("active") &&
+            keycaps.get("Shift" + side).classList.contains("active");
+        })""")
+    page.click("#settings")
+    page.uncheck("#showKeyboard")
+    page.reload()
+    assert page.locator("#keyboardGuide").is_hidden()
+    page.keyboard.type("kjd")
+    assert page.evaluate("pos === 3")
+
+
 def check_mobile_course(page):
     page.evaluate("""() => {
         state.lesson = 11;
@@ -74,6 +108,8 @@ def check_mobile_course(page):
 
 def check_mobile(page):
     page.goto("http://localhost:8080/")
+    assert page.locator("#keyboardGuide").is_hidden()
+    assert page.locator("#board .key").count() == 0
     assert page.locator("#cue").is_hidden()
     page.tap("#typing")
     page.keyboard.insert_text("x")
@@ -124,6 +160,7 @@ with sync_playwright() as playwright:
     desktop.select_option("#layoutChoice", "us")
     desktop.click("#close")
     check_hints(desktop, uk=False)
+    check_keyboard(desktop)
     for width in (390, 844):
         check_mobile(browser.new_page(is_mobile=True, has_touch=True,
                                       viewport={"width": width, "height": 800}))

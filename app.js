@@ -126,6 +126,7 @@ let state = {
   sound: false,
   simulate: false,
   hints: true,
+  showKeyboard: true,
   theme: "auto",
   layout: "uk",
 };
@@ -153,11 +154,13 @@ const input = $("typing");
 const fingers = ["pinky", "ring", "middle", "index", "index"];
 const physical = new Map();
 const hints = new Map();
+const targets = new Map();
 function configureLayout() {
   const uk = state.layout === "uk";
   $("layoutName").textContent = uk ? "UK Dvorak" : "US Dvorak";
   physical.clear();
   hints.clear();
+  targets.clear();
   // UK ISO moves backslash to the extra key beside left Shift.
   const rows = [
     ["`1234567890[]", uk ? '¬!"£$%^&*(){}' : "~!@#$%^&*(){}", -1],
@@ -170,9 +173,11 @@ function configureLayout() {
     [";qjkxbmwvz", ":QJKXBMWVZ", 0],
   ];
   function register(code, base, upper, n) {
-    physical.set(code, { base, upper });
     const hand = n < 5 ? "Left" : "Right";
     const finger = fingers[Math.max(0, Math.min(n, 9 - n))];
+    physical.set(code, { base, upper, finger });
+    targets.set(base, { code });
+    targets.set(upper, { code, shift: n < 5 ? "ShiftRight" : "ShiftLeft" });
     const hint = hand + " " + finger + " finger";
     hints.set(base, hint);
     hints.set(
@@ -187,6 +192,99 @@ function configureLayout() {
   });
   if (uk) register("IntlBackslash", "\\", "|", 0);
   hints.set(" ", "Either thumb");
+  targets.set(" ", { code: "Space" });
+  buildKeyboard();
+}
+
+// The reference uses the same physical codes as simulation. It never emits input.
+const keycaps = new Map();
+function buildKeyboard() {
+  const guide = $("keyboardGuide");
+  guide.hidden = mobile || !state.showKeyboard;
+  keycaps.clear();
+  $("board").replaceChildren();
+  if (guide.hidden) return;
+
+  const uk = state.layout === "uk";
+  const qwerty = [
+    "`1234567890-=",
+    "qwertyuiop[]" + (uk ? "#" : "\\"),
+    "asdfghjkl;'",
+    "zxcvbnm,./",
+  ];
+  const labels = new Map([["IntlBackslash", "\\"]]);
+  const rows = codes.map((row, i) => {
+    const keys = row.split(" ");
+    keys.forEach((code, j) => labels.set(code, qwerty[i][j].toUpperCase()));
+    return keys;
+  });
+  if (uk) rows[2].push(rows[1].pop());
+
+  function row() {
+    const el = document.createElement("div");
+    el.className = "row";
+    $("board").append(el);
+    return el;
+  }
+  function cap(parent, code, width = 1, label = code) {
+    const el = document.createElement("span");
+    const key = physical.get(code);
+    el.className = "key " + (key ? key.finger : "mod");
+    el.style.flex = width + " 1 0";
+    el.textContent = key ? key.base.toUpperCase() : label;
+    if (key && state.simulate) el.dataset.qwerty = labels.get(code);
+    if (code === "KeyF" || code === "KeyJ") el.classList.add("bump");
+    parent.append(el);
+    keycaps.set(code, el);
+  }
+  const numbers = row();
+  rows[0].forEach((code) => cap(numbers, code));
+  cap(numbers, "Backspace", 2, "⌫");
+  const top = row();
+  cap(top, "Tab", 1.5);
+  rows[1].forEach((code) => cap(top, code, code === "Backslash" ? 1.5 : 1));
+  if (uk) cap(top, "EnterTop", 1.5, "");
+  const home = row();
+  cap(home, "CapsLock", 1.75, "Caps");
+  rows[2].forEach((code) => cap(home, code));
+  cap(home, "Enter", uk ? 1.25 : 2.25);
+  if (uk) {
+    keycaps.get("EnterTop").classList.add("enterTop");
+    keycaps.get("Enter").classList.add("enterBottom");
+  }
+  const lower = row();
+  cap(lower, "ShiftLeft", uk ? 1.25 : 2.25, "Shift");
+  if (uk) cap(lower, "IntlBackslash");
+  rows[3].forEach((code) => cap(lower, code));
+  cap(lower, "ShiftRight", 2.75, "Shift");
+  const bottom = row();
+  for (const label of [
+    "Ctrl",
+    "Fn",
+    "Alt",
+    "Space",
+    uk ? "AltGr" : "Alt",
+    "Menu",
+    "Ctrl",
+  ]) {
+    cap(bottom, label, label === "Space" ? 7.5 : 1.25);
+  }
+}
+function highlightKey(ch) {
+  if (!keycaps.size) return;
+  for (const cap of $("board").querySelectorAll(".active")) {
+    cap.classList.remove("active");
+    if (cap.dataset.base) cap.textContent = cap.dataset.base;
+  }
+  const target = targets.get(ch);
+  if (!target) return;
+  const cap = keycaps.get(target.code);
+  cap.classList.add("active");
+  if (target.shift) {
+    keycaps.get(target.shift).classList.add("active");
+    cap.dataset.base = cap.textContent;
+    cap.textContent = ch;
+  }
 }
 function sampleFor({ sample }) {
   return state.layout === "uk" ? sample.replace("$10", "£10 $5") : sample;
@@ -235,6 +333,7 @@ function start(index = state.lesson, repeat = false) {
 }
 function refresh(wrong = false) {
   $("meter").style.width = (pos / text.length) * 100 + "%";
+  highlightKey(text[pos]);
   if (pos === text.length) return;
   chars[pos].className = wrong ? "current error" : "current";
   const ch = text[pos];
@@ -252,10 +351,11 @@ function refresh(wrong = false) {
   const hint = state.hints
     ? hints.get(ch) || "Use your device keyboard"
     : "Keep a steady rhythm";
+  const qwerty = keycaps.get(targets.get(ch)?.code)?.dataset.qwerty;
   $("cue").textContent =
     (wrong ? "Try " + target + " again · " : "") +
     hint +
-    (state.simulate ? " · QWERTY mode" : "");
+    (state.simulate ? " · QWERTY " + (qwerty || "mode") : "");
 }
 function stats() {
   const sec = Math.floor(elapsed / 1000);
@@ -557,6 +657,7 @@ $("settings").onclick = () => {
   </label>
   <label>Simulate Dvorak on QWERTY<input type="checkbox" id="simulate"></label>
   <p>Simulation uses physical key positions. For example, the QWERTY K key types T. Turn this off if your device already uses Dvorak.</p>
+  ${mobile ? "" : '<label>Show keyboard guide<input type="checkbox" id="showKeyboard"></label>'}
   <label class="desktopHint">Show finger hints<input type="checkbox" id="hints"></label>
   <label>Typing sounds<input type="checkbox" id="tones"></label>`,
   );
@@ -577,12 +678,15 @@ $("settings").onclick = () => {
   };
   for (const [id, field] of [
     ["simulate", "simulate"],
+    ["showKeyboard", "showKeyboard"],
     ["hints", "hints"],
     ["tones", "sound"],
   ]) {
+    if (!$(id)) continue;
     $(id).checked = state[field];
     $(id).onchange = () => {
       state[field] = $(id).checked;
+      if (id === "simulate" || id === "showKeyboard") buildKeyboard();
       save();
       soundIcon();
       refresh();

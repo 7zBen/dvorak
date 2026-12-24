@@ -23,8 +23,8 @@
         // The browser preference still works when storage is unavailable.
       }
     </script>
-    <link rel="stylesheet" href="style.css?v=3" />
-    <script defer src="app.js?v=4"></script>
+    <link rel="stylesheet" href="style.css?v=5" />
+    <script defer src="app.js?v=5"></script>
   </head>
   <body>
     <header>
@@ -105,6 +105,20 @@
         </button>
         <button id="begin">Tap to type <i data-i="arrow"></i></button>
       </div>
+      <figure
+        id="keyboardGuide"
+        hidden
+        aria-label="Physical keyboard reference"
+      >
+        <div id="board" aria-hidden="true"></div>
+        <figcaption id="legend">
+          <span class="pinky">Pinky</span>
+          <span class="ring">Ring</span>
+          <span class="middle">Middle</span>
+          <span class="index">Index</span>
+          <span class="thumb">Thumb</span>
+        </figcaption>
+      </figure>
       <div class="foot">
         <a id="help" href="#how-it-works">
           <i data-i="bulb"></i>New to Dvorak? <strong>Start here</strong
@@ -150,6 +164,12 @@
               Choose Dvorak in your computer’s input settings or enable QWERTY
               simulation here. With simulation on, the physical K, J and D keys
               type “the”. Leave simulation off if you already use Dvorak.
+            </p>
+            <p>
+              The desktop keyboard diagram highlights the next key in blue. In
+              simulation, the large label is the Dvorak character and the small
+              label is the QWERTY key to press. Type on your physical keyboard.
+              You can hide the diagram in Settings.
             </p>
             <p>
               Rest your fingers on A O E U and H T N S. Your index fingers also
