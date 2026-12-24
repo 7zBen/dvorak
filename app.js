@@ -226,10 +226,15 @@ function buildKeyboard() {
     $("board").append(el);
     return el;
   }
+  const pinkyKeys = new Set([
+    "CapsLock", "Tab", "ShiftLeft", "ShiftRight", "Backspace", "Enter", "EnterTop",
+  ]);
   function cap(parent, code, width = 1, label = code) {
     const el = document.createElement("span");
     const key = physical.get(code);
     el.className = "key " + (key ? key.finger : "mod");
+    if (pinkyKeys.has(code)) el.classList.add("pinky");
+    if (code === "Space") el.classList.add("thumb");
     el.style.flex = width + " 1 0";
     el.textContent = key ? key.base.toUpperCase() : label;
     if (key && state.simulate) el.dataset.qwerty = labels.get(code);

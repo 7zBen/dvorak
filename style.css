@@ -660,7 +660,9 @@ select {
   --dot: #65c7a7;
 }
 .thumb {
-  --dot: #bac4d7;
+  --key: light-dark(#fbd8ed, #71395b);
+  --edge: light-dark(#e5afd0, #4c243c);
+  --dot: #e989bd;
 }
 .key.active {
   color: white;

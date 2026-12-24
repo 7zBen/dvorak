@@ -62,6 +62,14 @@ def check_keyboard(page):
         page.click("#settings")
         page.select_option("#layoutChoice", layout)
         page.click("#close")
+        assert page.locator("#board .thumb").all_text_contents() == ["Space"]
+        assert page.evaluate("""() => {
+          const pinkies = ["CapsLock", "Tab", "ShiftLeft", "ShiftRight", "Enter", "Backspace"];
+          if (state.layout === "uk") pinkies.push("EnterTop");
+          const colour = code => getComputedStyle(keycaps.get(code)).backgroundColor;
+          return pinkies.every(code => colour(code) === colour("KeyA")) &&
+            colour("Space") !== colour("CapsLock") && colour("Space") !== colour("Ctrl");
+        }""")
         assert page.evaluate("""() => [...physical].every(([code, key]) => {
           highlightKey(key.upper);
           const side = hints.get(key.upper).split(" ")[0];
