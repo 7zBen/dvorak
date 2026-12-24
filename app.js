@@ -360,7 +360,7 @@ function refresh(wrong = false) {
   $("cue").textContent =
     (wrong ? "Try " + target + " again · " : "") +
     hint +
-    (state.simulate ? " · QWERTY " + (qwerty || "mode") : "");
+    (!mobile && state.simulate ? " · QWERTY " + (qwerty || "mode") : "");
 }
 function stats() {
   const sec = Math.floor(elapsed / 1000);
@@ -472,7 +472,7 @@ document.addEventListener("keydown", (e) => {
     return;
   e.preventDefault();
   if (e.repeat) return;
-  const key = state.simulate && physical.get(e.code);
+  const key = !mobile && state.simulate && physical.get(e.code);
   type(key ? (e.shiftKey ? key.upper : key.base) : e.key);
 });
 
@@ -660,9 +660,9 @@ $("settings").onclick = () => {
       <option value="dark">Dark</option>
     </select>
   </label>
-  <label>Simulate Dvorak on QWERTY<input type="checkbox" id="simulate"></label>
+  ${mobile ? "" : `<label>Simulate Dvorak on QWERTY<input type="checkbox" id="simulate"></label>
   <p>Simulation uses physical key positions. For example, the QWERTY K key types T. Turn this off if your device already uses Dvorak.</p>
-  ${mobile ? "" : '<label>Show keyboard guide<input type="checkbox" id="showKeyboard"></label>'}
+  <label>Show keyboard guide<input type="checkbox" id="showKeyboard"></label>`}
   <label class="desktopHint">Show finger hints<input type="checkbox" id="hints"></label>
   <label>Typing sounds<input type="checkbox" id="tones"></label>`,
   );

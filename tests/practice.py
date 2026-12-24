@@ -116,6 +116,11 @@ def check_mobile_course(page):
 
 def check_mobile(page):
     page.goto("http://localhost:8080/")
+    page.evaluate("state.simulate = true; save()")
+    page.reload()
+    page.keyboard.press("t")
+    assert page.evaluate("pos === 1 && errors === 0 && state.simulate")
+    page.keyboard.press("Escape")
     assert page.locator("#keyboardGuide").is_hidden()
     assert page.locator("#board .key").count() == 0
     assert page.locator("#cue").is_hidden()
@@ -153,6 +158,8 @@ def check_mobile(page):
     assert page.inner_text("#mobileCue").startswith("1 /")
     page.tap("#settings")
     assert page.locator("#hints").is_hidden()
+    assert page.locator("#simulate").count() == 0
+    assert "QWERTY" not in page.inner_text("#content")
     page.tap("#close")
     check_mobile_course(page)
 
