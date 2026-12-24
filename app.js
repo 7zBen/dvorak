@@ -5,8 +5,6 @@ const paths = {
   book: "M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14",
   chart: "M5 20V11M12 20V4M19 20V8",
   help: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3q-1 .5-1 2M12 17h.01",
-  sound: "M11 4 5 9H2v6h3l6 5zM15 9q3 3 0 6M18 5q7 7 0 14",
-  mute: "M11 4 5 9H2v6h3l6 5zM16 10l5 5m0-5-5 5",
   gear: "M10 2h4l.7 2.5 2 .9 2.5-.8 2.1 3.6-1.8 2v3.6l1.8 2-2.1 3.6-2.5-.8-2 .9L14 22h-4l-.7-2.5-2-.9-2.5.8-2.1-3.6 1.8-2v-3.6l-1.8-2 2.1-3.6 2.5.8 2-.9zM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0",
   down: "M6 9l6 6 6-6",
   speed: "M3 18a10 10 0 1 1 18 0zM12 14l5-6",
@@ -630,19 +628,6 @@ $("progress").onclick = () => {
     $("practice").click();
   };
 };
-function soundIcon() {
-  $("sound").innerHTML = icon(state.sound ? "sound" : "mute");
-  $("sound").title = state.sound
-    ? "Mute typing sounds"
-    : "Enable typing sounds";
-  $("sound").setAttribute("aria-label", $("sound").title);
-}
-$("sound").onclick = () => {
-  state.sound = !state.sound;
-  save();
-  soundIcon();
-  beep(true);
-};
 $("settings").onclick = () => {
   show(
     "Settings",
@@ -693,7 +678,6 @@ $("settings").onclick = () => {
       state[field] = $(id).checked;
       if (id === "simulate" || id === "showKeyboard") buildKeyboard();
       save();
-      soundIcon();
       refresh();
     };
   }
@@ -724,6 +708,5 @@ function returnToPractice() {
   renderPage();
 }
 window.addEventListener("hashchange", renderPage);
-soundIcon();
 start();
 renderPage();
