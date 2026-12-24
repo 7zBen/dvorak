@@ -43,6 +43,35 @@ def check_hints(page, uk):
     page.keyboard.press("Escape")
 
 
+def check_mobile_course(page):
+    page.evaluate("""() => {
+        state.lesson = 11;
+        state.misses = {"\u0060": 8, "£": 7, "3": 6, ";": 5, "t": 1};
+        state.results = [{i: 10, accuracy: 99, wpm: 42, date: Date.now()}];
+        save();
+    }""")
+    page.reload()
+    assert page.inner_text("#title") == "Speed run"
+    assert page.text_content("#label") == "Lesson 11"
+    assert page.evaluate("state.results[0].i === 10 && state.results[0].wpm === 42")
+    assert page.evaluate("weakKeys()") == ["t"]
+    page.tap("#lessons")
+    assert page.locator(".item").count() == 13
+    assert page.locator('[data-index="10"], [data-index="11"]').count() == 0
+    page.tap('[data-index="9"]')
+    page.evaluate("() => { for (const c of text) type(c); }")
+    assert page.inner_text("#next") == "Next · Speed run"
+    page.tap("#next")
+    assert page.inner_text("#title") == "Speed run"
+    assert page.evaluate("""() => {
+        state.misses.t = 10;
+        return course.every(({id}) => {
+            start(id);
+            return /^[a-zA-Z .,?!']+$/.test(text);
+        });
+    }""")
+
+
 def check_mobile(page):
     page.goto("http://localhost:8080/")
     assert page.locator("#cue").is_hidden()
@@ -80,6 +109,8 @@ def check_mobile(page):
     assert page.inner_text("#mobileCue").startswith("1 /")
     page.tap("#settings")
     assert page.locator("#hints").is_hidden()
+    page.tap("#close")
+    check_mobile_course(page)
 
 
 with sync_playwright() as playwright:
@@ -87,6 +118,7 @@ with sync_playwright() as playwright:
     desktop = browser.new_page()
     desktop.goto("http://localhost:8080/")
     check_lessons(desktop)
+    assert desktop.evaluate("course.length === 15 && course[11].name === 'Symbols'")
     check_hints(desktop, uk=True)
     desktop.click("#settings")
     desktop.select_option("#layoutChoice", "us")

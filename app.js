@@ -98,6 +98,26 @@ const lessons = [
   ],
   ["Key review", "Personalized", ""],
 ];
+// Keep stored lesson IDs stable even when the visible course is shorter.
+// Choose once per load so rotating a phone cannot change an active lesson.
+const mobile =
+  matchMedia("(pointer: coarse)").matches ||
+  /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+const course = lessons
+  .map(([name, focus, sample], id) => {
+    if (mobile && name === "Punctuation") {
+      focus = ", . ’";
+      sample =
+        "it's time to rest, then try again. don't rush, just take it slowly. a little practice each day makes a difference.";
+    }
+    if (mobile && name === "Real text") {
+      sample =
+        "On the first day of spring, Mia took the early train to the coast. She packed a notebook, two apples and a map. By noon she could see the bright blue sea. Where should she go next? A sign pointed to a quiet beach just three miles away.";
+    }
+    return { id, name, focus, sample };
+  })
+  .filter(({ name }) => !mobile || !["Numbers", "Symbols"].includes(name));
+
 const storageKey = "dvorak.trainer.v1";
 let state = {
   lesson: 0,
@@ -168,22 +188,23 @@ function configureLayout() {
   if (uk) register("IntlBackslash", "\\", "|", 0);
   hints.set(" ", "Either thumb");
 }
-function sampleFor(lesson) {
-  return state.layout === "uk" ? lesson[2].replace("$10", "£10 $5") : lesson[2];
+function sampleFor({ sample }) {
+  return state.layout === "uk" ? sample.replace("$10", "£10 $5") : sample;
 }
 configureLayout();
 let text, chars, pos, errors, elapsed, last, finished, sessionMisses;
 const pad = (n) => String(n).padStart(2, "0");
 function weakKeys() {
+  const available = new Set(course.map(sampleFor).join(" "));
   return Object.keys(state.misses)
-    .filter((k) => state.misses[k] > 0)
+    .filter((k) => state.misses[k] > 0 && available.has(k))
     .sort((a, b) => state.misses[b] - state.misses[a])
     .slice(0, 5);
 }
 function review() {
   const weak = weakKeys();
   if (!weak.length) return lessons[0][2];
-  const pool = lessons.flatMap((l) => sampleFor(l).split(" "));
+  const pool = course.flatMap((lesson) => sampleFor(lesson).split(" "));
   return Array.from({ length: 25 }, (_, i) => {
     const ch = weak[i % weak.length];
     const choices = pool.filter((w) => w.includes(ch));
@@ -191,12 +212,13 @@ function review() {
   }).join(" ");
 }
 function start(index = state.lesson, repeat = false) {
-  state.lesson = index;
+  // A saved Numbers or Symbols session resumes at Speed run on mobile.
+  const lesson = course.find(({ id }) => id >= index) ?? course[0];
+  state.lesson = lesson.id;
   save();
-  const [name] = lessons[index];
-  $("title").textContent = name;
-  $("label").textContent = "Lesson " + pad(index + 1);
-  if (!repeat) text = sampleFor(lessons[index]) || review();
+  $("title").textContent = lesson.name;
+  $("label").textContent = "Lesson " + pad(course.indexOf(lesson) + 1);
+  if (!repeat) text = sampleFor(lesson) || review();
   pos = errors = elapsed = last = 0;
   finished = false;
   sessionMisses = {};
@@ -434,7 +456,7 @@ function complete() {
   };
   state.results.push(result);
   save();
-  const next = (i + 1) % lessons.length;
+  const next = course.find(({ id }) => id > i) ?? course[0];
   const missed = Object.keys(sessionMisses)
     .sort((a, b) => sessionMisses[b] - sessionMisses[a])
     .slice(0, 5);
@@ -443,14 +465,14 @@ function complete() {
     `<h3>${lessons[i][0]}</h3>
     <p>${result.wpm} WPM · ${result.accuracy}% accuracy · ${$("time").textContent}</p>
     <p>${result.accuracy >= 95 ? "Great accuracy. Try keeping that rhythm in the next lesson." : "Slow down and aim for 95% accuracy before moving on."}</p>
-    <p id="missed"></p><button class="primary" id="next">Next · ${lessons[next][0]}</button>
+    <p id="missed"></p><button class="primary" id="next">Next · ${next.name}</button>
     <button class="secondary" id="again">Repeat</button>${missed.length ? '<button class="secondary" id="review">Review keys</button>' : ""}`,
   );
   $("missed").textContent = missed.length
     ? "Practice these keys again — " +
       missed.map((c) => (c === " " ? "Space" : c)).join("  ")
     : "Perfect run!";
-  $("next").onclick = () => select(next);
+  $("next").onclick = () => select(next.id);
   $("again").onclick = () => dialog.close();
   if (missed.length) $("review").onclick = () => select(lessons.length - 1);
 }
@@ -458,10 +480,10 @@ $("lessons").onclick = $("choose").onclick = () => {
   show(
     "Lessons",
     "<p>Start on the home row. Aim for 95% accuracy twice in a row before adding speed.</p>" +
-      lessons
+      course
         .map(
-          ([name, focus], i) =>
-            `<button class="item" data-index="${i}"><span>${pad(i + 1)} &nbsp; ${name} ${state.results.some((r) => r.i === i && r.accuracy >= 95) ? "✓" : ""}</span><small>${focus}</small></button>`,
+          ({ name, focus, id }, i) =>
+            `<button class="item" data-index="${id}"><span>${pad(i + 1)} &nbsp; ${name} ${state.results.some((r) => r.i === id && r.accuracy >= 95) ? "✓" : ""}</span><small>${focus}</small></button>`,
         )
         .join(""),
   );
@@ -525,7 +547,7 @@ $("settings").onclick = () => {
       <option value="us">US Dvorak</option>
     </select>
   </label>
-  <p>This sets symbol practice and physical keyboard simulation. Choose Dvorak separately on your device.</p>
+  <p>${mobile ? "Mobile lessons skip Numbers and Symbols. Select Dvorak in your device’s keyboard settings to change the keyboard you type on." : "This sets symbol practice and physical keyboard simulation. Choose Dvorak separately on your device."}</p>
   <label>Theme
     <select id="theme">
       <option value="auto">Automatic (device)</option>
